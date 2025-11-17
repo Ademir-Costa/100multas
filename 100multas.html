@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Calculadora de Velocidade Média</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      background: linear-gradient(120deg, #e0e7ff 0%, #d1fae5 100%);
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    
+    #distancia {
+    width: 60px; /* largura para cerca de 5 caracteres/dígitos */
+    font-size: 1rem;
+    text-align: right;
+  }
+    .container {
+      max-width: 480px;
+      margin: 40px auto;
+      padding: 20px;
+      border-radius: 16px;
+      box-shadow: 0 8px 40px 0 #4b5563a1;
+      background: #f8fafc;
+    }
+    h1 {
+      text-align: center;
+      color: #2563eb;
+      margin-bottom: 24px;
+    }
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    label {
+      color: #334155;
+      font-weight: 500;
+    }
+    input {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 1rem;
+      outline: none;
+      transition: border 0.2s;
+      box-sizing: border-box;
+    }
+    .fields-inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    #velocidadeVia {
+      width: 80px;
+
+    }
+    #tempo_min,
+    #tempo_seg {
+      width: 55px;
+      width: 95px; /* valor ampliado para mostrar até 4 dígitos confortavelmente */
+      font-size: 1rem;
+      text-align: right;
+    }
+    #horaInicial {
+      width: 120px; /* aumento para 8 caracteres hh:mm:ss */
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .input-velocidade {
+      border: 2px solid #ef4444;
+      background: #ffe4e6;
+      color: #b91c1c;
+      font-weight: bold;
+    }
+    button {
+      padding: 12px 0;
+      background-color: #2563eb;
+      color: #fff;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #0946a7;
+    }
+    .card {
+      background: linear-gradient(90deg, #e0e7ff 70%, #bae6fd 100%);
+      border-radius: 14px;
+      box-shadow: 0 2px 12px #38bdf84d;
+      padding: 18px;
+      margin-top: 12px;
+      color: #334155;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px 0;
+      align-items: start;
+      font-size: 1.1rem;
+    }
+    .item-title {
+      font-weight: 600;
+    }
+    .aviso-multa {
+      grid-column: span 2;
+      color: #ef4444;
+      font-weight: bold;
+      font-size: 1.3rem;
+      text-align: center;
+      text-shadow:
+        0 0 12px #ef4444,
+        0 0 22px #ff8fab,
+        0 0 2px #330000;
+      background-color: #ffe4e6;
+      border-radius: 9px;
+      padding: 8px 0;
+      margin-bottom: 8px;
+      margin-top: 12px;
+      animation: neon 1s infinite alternate;
+    }
+    @keyframes neon {
+      from { text-shadow: 0 0 6px #ef4444, 0 0 2px #330000; }
+      to { text-shadow: 0 0 22px #ef4444, 0 0 7px #ff8fab, 0 0 3px #330000;}
+    }
+    @media (max-width:640px) {
+      .container { max-width: 97vw; }
+      #velocidadeVia, #tempo_min, #tempo_seg, #horaInicial { width: 80px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Calculadora de Velocidade Média</h1>
+    <form id="calcForm">
+      <div class="input-group">
+        <label for="distancia">Distância (km):</label>
+        <input type="number" id="distancia" name="distancia" step="0.01" min="0" required>
+        <label for="tempo_min">Tempo:</label>
+        <div class="fields-inline">
+          <input type="number" id="tempo_min" name="tempo_min" min="0" required placeholder="Minutos">
+          <span>min</span>
+          <input type="number" id="tempo_seg" name="tempo_seg" min="0" max="59" required placeholder="Segundos">
+          <span>seg</span>
+        </div>
+        <label for="horaInicial">Hora Inicial (hh:mm:ss):</label>
+        <input type="text" id="horaInicial" name="horaInicial" required maxlength="8" pattern="\d{2}:\d{2}:\d{2}">
+        <label for="velocidadeVia" style="color:#ef4444;font-weight:700;">Velocidade da Via (km/h):</label>
+        <input type="number" id="velocidadeVia" name="velocidadeVia" required class="input-velocidade" min="0" step="1">
+      </div>
+      <button type="submit">Calcular</button>
+    </form>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    // Preenche automaticamente a hora inicial no formato HH:MM:SS ao carregar a página
+    window.onload = function() {
+      const horaInicialInput = document.getElementById("horaInicial");
+      const now = new Date();
+      const horas = String(now.getHours()).padStart(2, '0');
+      const minutos = String(now.getMinutes()).padStart(2, '0');
+      const segundos = String(now.getSeconds()).padStart(2, '0');
+      horaInicialInput.value = `${horas}:${minutos}:${segundos}`;
+    };
+
+    document.getElementById("calcForm").addEventListener("submit", function(e){
+      e.preventDefault();
+
+      // Dados preenchidos
+      const distancia = parseFloat(document.getElementById("distancia").value);
+      const minutos = parseInt(document.getElementById("tempo_min").value);
+      const segundos = parseInt(document.getElementById("tempo_seg").value);
+      const tempoTotalSegundos = minutos * 60 + segundos;
+      const tempoHoras = tempoTotalSegundos / 3600;
+      const velocidadeMedia = distancia / tempoHoras;
+      const horaInicialStr = document.getElementById("horaInicial").value;
+      const velocidadeVia = parseFloat(document.getElementById("velocidadeVia").value);
+
+      // Adapta para captar HH:MM:SS
+      let [h, m, s] = horaInicialStr.split(":").map(Number);
+      let totalSegundos = h * 3600 + m * 60 + s + tempoTotalSegundos;
+      let horaChegadaH = Math.floor(totalSegundos / 3600);
+      let horaChegadaM = Math.floor((totalSegundos % 3600) / 60);
+      let horaChegadaS = totalSegundos % 60;
+      let horaChegada =
+        String(horaChegadaH).padStart(2, '0') + ":" +
+        String(horaChegadaM).padStart(2, '0') + ":" +
+        String(horaChegadaS).padStart(2, '0');
+
+      let avisoMulta = "";
+      if (velocidadeMedia > velocidadeVia) {
+        avisoMulta = `<div class="aviso-multa">
+          SERÁ MULTADO SE NÃO BAIXAR A MÉDIA!
+        </div>`;
+      }
+
+      document.getElementById("result").innerHTML = `
+        ${avisoMulta}
+        <div class="card">
+          <div>
+            <span class="item-title">Tempo Informado:</span><br/>${minutos} min ${segundos} seg
+          </div>
+          <div>
+            <span class="item-title">Tempo em Segundos:</span><br/>${tempoTotalSegundos} segundos
+          </div>
+          <div>
+            <span class="item-title">Distância Percorrida:</span><br/>${distancia} km
+          </div>
+          <div>
+            <span class="item-title">Hora Inicial:</span><br/>${horaInicialStr}
+          </div>
+          <div>
+            <span class="item-title">Hora de Chegada:</span><br/>${horaChegada}
+          </div>
+          <div>
+            <span class="item-title" style="color:#ef4444;">Velocidade da Via:</span> <b style="color:#ef4444;">${velocidadeVia} km/h</b>
+          </div>
+          <div style="grid-column: span 2;">
+            <span class="item-title">Velocidade Média:</span> <b ${
+              velocidadeMedia > velocidadeVia ? 
+              "style='color:#ef4444;text-shadow:0 0 6px #ff0,0 0 8px #f00;font-weight:900;'" : ""}>
+              ${velocidadeMedia.toFixed(2)} km/h
+            </b>
+          </div>
+          </div>
+      `;
+    });
+  </script>
+   <footer style="text-align:center; padding:12px 0; color:#64748b; font-size:0.9rem; font-family: 'Segoe UI', Arial, sans-serif;">
+    Desenvolvedor: Ademir C Costa - 2025  </footer>
+</body>
+</html>
